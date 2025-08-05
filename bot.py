@@ -1,20 +1,21 @@
+import os
 import requests
+from dotenv import load_dotenv
 
-# Your Bearer Token (keep this secret!)
-BEARER_TOKEN = "YOUR_BEARER_TOKEN_HERE"
+# Load environment variables from .env file
+load_dotenv()
 
-# Tweet ID you want to query
+# Grab the bearer token from environment
+BEARER_TOKEN = os.getenv("BEARER_TOKEN")
+
+if not BEARER_TOKEN:
+    raise ValueError("BEARER_TOKEN not found in environment variables")
+
 tweet_id = "1952341883650269535"
-
-# Endpoint URL for Tweet lookup (v2)
 url = f"https://api.twitter.com/2/tweets/{tweet_id}"
-
-# Query params to include created_at and public metrics
 params = {
     "tweet.fields": "created_at,public_metrics"
 }
-
-# Headers with authentication
 headers = {
     "Authorization": f"Bearer {BEARER_TOKEN}"
 }
@@ -24,8 +25,7 @@ def get_tweet_info(tweet_id):
     if response.status_code != 200:
         raise Exception(f"Request failed: {response.status_code} {response.text}")
 
-    tweet_data = response.json()
-    return tweet_data
+    return response.json()
 
 if __name__ == "__main__":
     tweet_info = get_tweet_info(tweet_id)
